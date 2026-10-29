@@ -1,3 +1,0 @@
-﻿inject returned: '图位容器（已补标记块）'
-has KEY_START: True  has KEY_END: True
-has <body>: False  has </html>: False
