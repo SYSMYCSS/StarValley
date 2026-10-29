@@ -1,0 +1,17 @@
+﻿Upload media file (image/attachment) to a document block
+
+Usage:
+  lark-cli docs +media-upload [flags]
+
+Flags:
+      --doc-id string        document ID (for drive_route_token)
+      --dry-run              print request without executing
+      --file string          local file path (files > 20MB use multipart upload automatically)
+      --format string        output format: json (default) | pretty | table | ndjson | csv (default "json")
+  -h, --help                 help for +media-upload
+  -q, --jq string            jq expression to filter JSON output
+      --json                 shorthand for --format json
+      --parent-node string   parent node ID (block_id for docx, board_token for whiteboard, mindnote token for mindnote)
+      --parent-type string   parent type: docx_image | docx_file | whiteboard | mindnote_image (local Office Word tokens automatically use office_docx_file)
+
+Risk: write

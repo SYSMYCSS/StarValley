@@ -1,0 +1,30 @@
+== shot (0) ==
+== observe (4) ==
+  {"url": "app/index.html", "observed": "D:\\Code\\StarValley\\ui-design-runs\\现在来重写一下工具栏界面-20261025-171345-5b1a\\observed-app.json", "count": 3, "resolved": false}
+  {"url": "app/index.html", "observed": "D:\\Code\\StarValley\\ui-design-runs\\现在来重写一下工具栏界面-20261025-171345-5b1a\\observed-app.json", "count": 3, "resolved": true}
+  {"url": "doc/canvas-a.html", "count": 0, "resolved": false}
+  {"url": "doc/canvas-b.html", "count": 0, "resolved": false}
+== check (14) ==
+  {"report": []}
+  {"report": []}
+  {"report": []}
+  {"report": []}
+  {"report": []}
+  {"report": []}
+  {"report": ["canvas-comment-tags", "doc-voice-thesis", "doc-voice-thesis", "doc-has-素材与数据说明"]}
+  {"report": []}
+  {"report": []}
+  {"report": []}
+  {"report": []}
+  {"report": ["canvas-comment-tags", "doc-voice-thesis", "doc-voice-thesis", "doc-has-素材与数据说明"]}
+  {"report": []}
+  {"report": ["canvas-comment-tags", "doc-voice-thesis", "doc-voice-thesis", "doc-has-素材与数据说明"]}
+== publish (0) ==
+== read (0) ==
+== pack (6) ==
+  {}
+  {}
+  {"mode": "doc-screens", "n": 3}
+  {"mode": "doc-screens", "n": 3}
+  {"mode": "doc-screens", "n": 3}
+  {"mode": "doc-screens", "n": 3}

@@ -1,0 +1,4 @@
+len: 22355
+src refs: ['"https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"', '"https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"', '"script.js"', '"../external-link-confirm.js"']
+qrcode mentions: 2
+inline script at: -1

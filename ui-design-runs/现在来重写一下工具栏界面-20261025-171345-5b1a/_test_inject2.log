@@ -1,0 +1,3 @@
+﻿inject returned: ''
+has KEY_START: False  has KEY_END: False
+has <body>: True  has </html>: True

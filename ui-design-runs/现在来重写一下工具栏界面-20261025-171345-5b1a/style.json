@@ -1,0 +1,36 @@
+{
+  "query": "现在来重写一下工具栏界面",
+  "signature": {
+    "ground": null,
+    "typeVoice": "sans-cool",
+    "imageWorld": null,
+    "layoutLogic": null,
+    "colorStrategy": "tri-role",
+    "motionVoice": null
+  },
+  "why": {
+    "ground": "query 没给这一维的信号 —— 由你按内容定",
+    "typeVoice": "语义命中 1 个线索",
+    "imageWorld": "query 没给这一维的信号 —— 由你按内容定",
+    "layoutLogic": "query 没给这一维的信号 —— 由你按内容定",
+    "colorStrategy": "语义命中 1 个线索",
+    "motionVoice": "query 没给这一维的信号 —— 由你按内容定"
+  },
+  "open": [
+    "ground",
+    "imageWorld",
+    "layoutLogic",
+    "motionVoice"
+  ],
+  "divergence": {
+    "vsRecent": [
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "min": 0,
+    "require": 3
+  }
+}

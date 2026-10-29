@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QR Code 生成器 · StarValley</title>
+  <script src="qrcode.min.js"></script>
+  <script src="jsqr.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="dark">
+  <div id="bg" data-parallax data-parallax-scale="1.03"></div>
+  <div class="overlay"></div>
+  <button class="theme-toggle" onclick="toggleTheme()" title="切换主题">
+    <svg id="iconSun" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"></circle>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+    </svg>
+    <svg id="iconMoon" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <div class="app">
+    <div class="panel generator" id="generatorPanel">
+      <div class="gen-header">
+        <div style="display:flex;align-items:center;gap:12px;width:100%;">
+          <div>
+            <h1>QR Code 生成器</h1>
+            <p>自定义美化你的二维码</p>
+          </div>
+          <div class="mode-toggle" id="modeToggle">
+            <button class="mode-btn active" data-mode="generator" onclick="switchMode('generator')">生成</button>
+            <button class="mode-btn" data-mode="analyzer" onclick="switchMode('analyzer')">解析</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gen-body" id="genBody">
+        <!-- 基本 -->
+        <div class="section open" data-section="basic">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">▸ 基本</div>
+            <div class="section-arrow">▶</div>
+          </div>
+          <div class="section-body">
+            <div class="section-inner">
+              <div class="form-row">
+                <label>内容</label>
+                <div class="control">
+                  <textarea id="textInput" class="input" placeholder="输入网址或文本..."></textarea>
+                </div>
+              </div>
+              <div class="slider-row">
+                <label>纠错</label>
+                <div class="slider-wrap">
+                  <input type="range" id="levelSlider" min="0" max="30" step="5" value="15">
+                  <span class="slider-value" id="levelValue">15%</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>旋转</label>
+                <div class="control">
+                  <div class="radio-group" id="rotationGroup">
+                    <div class="radio-item active" data-rot="0">0°</div>
+                    <div class="radio-item" data-rot="90">90°</div>
+                    <div class="radio-item" data-rot="180">180°</div>
+                    <div class="radio-item" data-rot="270°">270°</div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>形状</label>
+                <div class="control">
+                  <div class="radio-group" id="shapeGroup">
+                    <div class="radio-item active" data-shape="square">方形</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 边距 -->
+        <div class="section" data-section="margin">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">▸ 边距</div>
+            <div class="section-arrow">▶</div>
+          </div>
+          <div class="section-body">
+            <div class="section-inner">
+              <div class="slider-row">
+                <label>边距</label>
+                <div class="slider-wrap">
+                  <input type="range" id="marginSlider" min="2" max="20" value="4">
+                  <span class="slider-value" id="marginValue">4</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>圆角衬底</label>
+                <div class="control">
+                  <div class="toggle-wrap">
+                    <div class="toggle-switch" id="marginRadiusToggle" onclick="toggleMarginRadius()"></div>
+                    <span id="marginRadiusStatus" class="toggle-status">开启</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 码眼 -->
+        <div class="section" data-section="eyes">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">▸ 码眼</div>
+            <div class="section-arrow">▶</div>
+          </div>
+          <div class="section-body">
+            <div class="section-inner">
+              <div class="form-row">
+                <label>码眼形状</label>
+                <div class="control">
+                  <div class="icon-grid" id="eyeShapeGrid"></div>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>元素形状</label>
+                <div class="control">
+                  <div class="icon-grid" id="elementShapeGrid"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 颜色 -->
+        <div class="section" data-section="colors">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">▸ 颜色</div>
+            <div class="section-arrow">▶</div>
+          </div>
+          <div class="section-body">
+            <div class="section-inner">
+              <div class="color-row">
+                <label>黑格大小</label>
+                <div class="color-field">
+                  <input type="range" id="blackSizeSlider" min="10" max="100" value="50">
+                  <span id="blackSizeValue" style="font-size:12px;color:var(--accent);min-width:30px;text-align:right;">50</span>
+                </div>
+              </div>
+              <div class="color-row">
+                <label>黑格深色</label>
+                <div class="color-field">
+                  <input type="color" id="darkColor" value="#1f2330">
+                  <input type="text" id="darkColorText" value="#1f2330">
+                </div>
+              </div>
+              <div class="color-row">
+                <label>码眼色</label>
+                <div class="color-field">
+                  <input type="color" id="eyeColor" value="#1f2330">
+                  <input type="text" id="eyeColorText" value="#1f2330">
+                </div>
+              </div>
+              <div class="color-row">
+                <label>码眼框色</label>
+                <div class="color-field">
+                  <input type="color" id="eyeFrameColor" value="#1f2330">
+                  <input type="text" id="eyeFrameColorText" value="#1f2330">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 背景图 -->
+        <div class="section" data-section="bgimage">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">▸ 背景图</div>
+            <div class="section-arrow">▶</div>
+          </div>
+          <div class="section-body">
+            <div class="section-inner">
+              <div class="upload-area" id="bgUploadArea" onclick="document.getElementById('bgInput').click()">
+                <img id="bgPreview" class="preview-img" style="display:none;" alt="background">
+                <span id="bgUploadLabel" class="upload-label">点击上传背景图（覆盖二维码区域）</span>
+              </div>
+              <input type="file" id="bgInput" accept="image/*" style="display:none;">
+              <div class="upload-actions" id="bgActions" style="display:none;">
+                <button class="btn-ghost" onclick="clearBackground()">移除</button>
+              </div>
+              <div class="slider-row" style="margin-top:10px;">
+                <label>背景模糊</label>
+                <div class="slider-wrap">
+                  <input type="range" id="bgBlurSlider" min="0" max="30" value="0">
+                  <span class="slider-value" id="bgBlurValue">0</span>
+                </div>
+              </div>
+              <div class="color-row">
+                <label>遮罩颜色</label>
+                <div class="color-field">
+                  <input type="color" id="bgMaskColor" value="#000000">
+                  <input type="text" id="bgMaskColorText" value="#000000">
+                </div>
+              </div>
+              <div class="slider-row">
+                <label>遮罩度</label>
+                <div class="slider-wrap">
+                  <input type="range" id="bgMaskOpacitySlider" min="0" max="100" value="50">
+                  <span class="slider-value" id="bgMaskOpacityValue">50%</span>
+                </div>
+              </div>
+              <div id="bgMaskWarning" class="mask-warning" style="display:none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                未有遮罩的二维码，可能导致二维码边界不清晰。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- LOGO -->
+        <div class="section" data-section="logo">
+          <div class="section-header" onclick="toggleSection(this)">
+            <div class="section-title">▸ LOGO</div>
+            <div class="section-arrow">▶</div>
+          </div>
+          <div class="section-body">
+            <div class="section-inner">
+              <div class="upload-area" id="logoUploadArea" onclick="document.getElementById('logoInput').click()">
+                <img id="logoPreview" class="preview-img" style="display:none;" alt="logo">
+                <span id="logoUploadLabel" class="upload-label">点击上传 LOGO 图片</span>
+              </div>
+              <input type="file" id="logoInput" accept="image/*" style="display:none;">
+              <div class="upload-actions" id="logoActions" style="display:none;">
+                <button class="btn-ghost" onclick="clearLogo()">取消</button>
+              </div>
+              <div class="slider-row" style="margin-top:10px;">
+                <label>Logo尺寸</label>
+                <div class="slider-wrap">
+                  <input type="range" id="logoSizeSlider" min="5" max="40" value="22">
+                  <span class="slider-value" id="logoSizeValue">22%</span>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>宽度模式</label>
+                <div class="control">
+                  <div class="radio-group" id="logoWidthModeGroup">
+                    <div class="radio-item active" data-mode="auto">原比例</div>
+                    <div class="radio-item" data-mode="square">固定正方形</div>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row">
+                <label>增加圆角</label>
+                <div class="control" style="display:flex;align-items:center;gap:12px;">
+                  <div class="toggle-switch" id="logoRadiusToggle" onclick="toggleLogoRadius()"></div>
+                  <span id="logoRadiusStatus" style="font-size:12px;color:var(--text-secondary);">关闭</span>
+                </div>
+              </div>
+              <div class="color-row">
+                <label>圆角底色</label>
+                <div class="color-field">
+                  <input type="color" id="logoRadiusColor" value="#ffffff">
+                  <input type="text" id="logoRadiusColorText" value="#ffffff">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="gen-footer">
+        <div style="display:flex;gap:10px;">
+          <button class="btn-ghost" style="flex:1;" onclick="resetDefaults()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            重置
+          </button>
+          <button class="btn-primary" style="flex:2;" onclick="generateQR()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"></path></svg>
+            生成二维码
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analyzer Panel -->
+    <div class="panel analyzer" id="analyzerPanel">
+      <div class="gen-header">
+        <div style="display:flex;align-items:center;gap:12px;width:100%;">
+          <div style="flex:1;">
+            <h1>QR Code 解析</h1>
+            <p>上传图片识别二维码内容</p>
+          </div>
+          <div class="mode-toggle">
+            <button class="mode-btn" data-mode="generator" onclick="switchMode('generator')">生成</button>
+            <button class="mode-btn active" data-mode="analyzer" onclick="switchMode('analyzer')">解析</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="analyzer-body">
+        <div class="upload-zone" id="uploadZone">
+          <span class="upload-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+          </span>
+          <div class="upload-text">点击或拖拽图片到此处</div>
+          <div class="upload-hint">支持 PNG、JPG、WEBP 格式</div>
+          <input type="file" id="fileInput" accept="image/*" style="display:none;">
+        </div>
+
+        <div class="analyzer-preview" id="analyzerPreview">
+          <img id="analyzerImage" src="" alt="preview">
+          <div class="analyzer-actions">
+            <button onclick="document.getElementById('fileInput').click()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+              重新选择
+            </button>
+            <button class="primary" onclick="decodeCurrent()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              解析
+            </button>
+          </div>
+        </div>
+
+        <div class="analyzer-status" id="analyzerStatus">
+          <span>上传图片后点击"解析"按钮开始识别</span>
+        </div>
+      </div>
+
+      <div class="analyzer-footer">
+        <button onclick="clearAnalyzer()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          清空
+        </button>
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="panel preview" id="previewPanel">
+      <div class="preview-title" id="previewTitle">预 览</div>
+
+      <!-- Generator QR view -->
+      <div id="generatorView" class="preview-view">
+        <div id="qrFrame" class="qr-frame">
+          <div id="qrPlaceholder" class="qr-placeholder">
+            <span class="icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 18h3v3h-3z"></path></svg>
+            </span>
+            <span>二维码预览区</span>
+          </div>
+          <div id="qrDisplay"></div>
+        </div>
+        <div class="qr-actions" id="qrActions">
+          <button id="downloadBtn" class="qr-btn" onclick="downloadQR()" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            下载 PNG
+          </button>
+          <button id="copyBtn" class="qr-btn" onclick="copyText()" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            复制文本
+          </button>
+          <button class="qr-btn" onclick="clearAll()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            清空
+          </button>
+        </div>
+      </div>
+
+      <!-- Analyzer result view -->
+      <div id="analyzerResultView" class="preview-view" style="display:none;align-items:center;justify-content:center;">
+        <div id="analyzerEmptyState" class="analyzer-empty">
+          <span class="empty-icon-svg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          </span>
+          <div style="color:var(--text-secondary);font-size:14px;">上传并解析二维码后<br>结果将显示在此处</div>
+        </div>
+
+        <div id="analyzerResultContent" style="display:none;width:100%;max-width:440px;margin:0 auto;">
+          <div id="resultSuccessCard" class="result-card">
+            <!-- URL Card -->
+            <div id="urlCard" class="url-card" style="display:none;">
+              <div class="url-card-header">
+                <div class="url-favicon" id="urlFavicon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                </div>
+                <div class="url-card-info">
+                  <div class="url-title" id="urlTitle">加载中...</div>
+                  <div class="url-domain" id="urlDomain"></div>
+                </div>
+              </div>
+              <div class="url-card-body">
+                <div class="url-description" id="urlDescription">这是一个网页链接，可以点击下方按钮访问。</div>
+              </div>
+            </div>
+
+            <!-- Text Card -->
+            <div id="textCard" class="text-card" style="display:none;">
+              <div class="text-card-header">
+                <span class="text-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                </span>
+                <span>文本内容</span>
+              </div>
+              <div class="text-card-body" id="textContent"></div>
+            </div>
+
+            <!-- Info Card -->
+            <div id="infoCard" class="info-card" style="display:none;">
+              <div class="info-item">
+                <span class="info-label">类型</span>
+                <span class="info-value" id="infoFormat">—</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">长度</span>
+                <span class="info-value" id="infoLength">—</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label">原始内容</span>
+                <span class="info-value raw-text" id="infoRaw">—</span>
+              </div>
+            </div>
+
+            <div class="result-actions">
+              <button id="visitWebBtn" class="action-btn primary" style="display:none;" onclick="visitDecodedUrl()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+                访问网页
+              </button>
+              <button class="action-btn" onclick="beautifyDecoded()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"></path></svg>
+                前去美化二维码
+              </button>
+              <button class="action-btn" onclick="analyzerCopyText()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                复制内容
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="script.js"></script>
+<script src="external-link-confirm.js"></script>
+<script src="../../js/bg-parallax.js"></script>
+<script src="../../js/bgfx-ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>数字时钟 · StarValley</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd76b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+
+<main class="clock-stage" id="clockStage">
+  <div class="time" id="time" role="timer" aria-live="off">00:00:00</div>
+  <div class="date" id="date">--月--日 星期-</div>
+</main>
+
+<div class="hint" id="hint">点击切换全屏 · Esc 退出</div>
+
+<script src="clock.js"></script>
+</body>
+</html>

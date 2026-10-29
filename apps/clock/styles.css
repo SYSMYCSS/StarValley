@@ -1,0 +1,52 @@
+/* ── 数字时钟 · StarValley ─────────────────────────────
+ * 自习场景：全屏数字时钟，点击切换全屏/退出。
+ */
+:root{
+  --accent:#FFC94D;
+  --ink:#E9EDF6;
+  --muted:#7C87A1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:#0B1120;
+  color:var(--ink);
+  font-family:"Space Grotesk","Segoe UI",system-ui,sans-serif;
+  overflow:hidden;
+  user-select:none;
+}
+/* 星点背景 */
+#stars{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:radial-gradient(ellipse at 50% 40%,transparent 20%,rgba(6,9,18,.62) 100%)}
+
+.clock-stage{
+  position:fixed;inset:0;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:26px;cursor:pointer;
+}
+.time{
+  font-size:clamp(72px,18vw,240px);
+  font-weight:600;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.02em;
+  color:#F6F8FC;
+  text-shadow:0 0 42px rgba(255,201,77,.18),0 0 120px rgba(255,201,77,.10);
+  line-height:1;
+}
+/* 秒数字体略小，用 CSS 变量控制分段着色 */
+.time .sec{color:var(--accent);font-size:.42em;font-weight:500;text-shadow:0 0 24px rgba(255,201,77,.35)}
+.date{
+  font-size:clamp(18px,2.6vw,34px);
+  letter-spacing:.28em;
+  color:var(--muted);
+  font-weight:400;
+}
+.hint{
+  position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:3;
+  font-size:12px;letter-spacing:.18em;color:rgba(255,255,255,.34);
+  transition:opacity .6s;pointer-events:none;
+}
+body.hidehint .hint{opacity:0}
+/* 进入全屏后隐藏提示 */
+body.full .hint{opacity:0}

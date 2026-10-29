@@ -1,0 +1,42 @@
+﻿Update a Lark document
+
+Usage:
+  lark-cli docs +update [flags]
+
+Flags:
+      --block-id string               target block ID(s) for block operations (comma-separated for multi-block replace or batch delete); sentinel values are passed through to the service: -1 means document end where supported, 0 means document start where supported
+      --command string                operation; str_replace does not support resource replacement; prefer block_replace when multiple blocks are involved; requirements: str_replace(--pattern), block_delete(--block-id or --start-block-id/--end-block-id), block_insert_after(--block-id,--content), block_replace(--content plus --block-id or --start-block-id/--end-block-id), block_copy_insert_after/block_move_after(--block-id,--src-block-ids), overwrite/append(--content) (str_replace|block_delete|block_insert_after|block_copy_insert_after|block_replace|block_move_after|overwrite|append)
+      --content string                replacement or inserted content; XML by default or Markdown when --doc-format markdown; empty with str_replace deletes match. (supports @file, - reads stdin (one flag per call; use @file for others))
+      --doc string                    document URL or token
+      --doc-format string             content format for --content; xml is default for precise rich edits, markdown for user-provided Markdown or plain append/overwrite (xml|markdown) (default "xml")
+      --dry-run                       print request without executing
+      --end-block-id string           inclusive end block ID for a block_replace or block_delete sibling range; requires --start-block-id and cannot be combined with --block-id; -1 means document end
+  -h, --help                          help for +update
+  -q, --jq string                     jq expression to filter JSON output
+      --pattern string                simple inline text matched by str_replace; use block_replace for paragraphs, multiline content, or multiple blocks
+      --reference-map reference_map   Structured reference_map JSON object; must be used with `--content`. Prefer embedding structure directly in the document body for ordinary writes; use `--reference-map` primarily to preserve or replay an existing `document.reference_map`. Accepts inline JSON, `@reference-map.json` (relative path), or `-` to read from stdin. (supports @file, - reads stdin (one flag per call; use @file for others))
+      --revision-id int               base revision id; -1 means latest (default -1)
+      --src-block-ids string          comma-separated source block ids for block_copy_insert_after and block_move_after
+      --start-block-id string         inclusive start block ID for a block_replace or block_delete sibling range; requires --end-block-id and cannot be combined with --block-id; 0 means document start
+
+Risk: write
+Upload and update a document resource (type=cover)
+
+Usage:
+  lark-cli docs +resource-update [flags]
+
+Flags:
+      --doc string             document URL or document_id
+      --dry-run                print request without executing
+      --file string            local image file path (files > 20MB use multipart upload automatically)
+      --format string          output format: json (default) | pretty | table | ndjson | csv (default "json")
+      --from-clipboard         read image from system clipboard instead of a local file
+  -h, --help                   help for +resource-update
+  -q, --jq string              jq expression to filter JSON output
+      --json                   shorthand for --format json
+      --offset-ratio-x float   cover horizontal offset ratio
+      --offset-ratio-y float   cover vertical offset ratio
+      --type string            resource type: cover (default "cover")
+      --url string             HTTPS image URL to download and upload
+
+Risk: write

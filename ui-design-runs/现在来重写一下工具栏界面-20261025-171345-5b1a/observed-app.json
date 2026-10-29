@@ -1,0 +1,26 @@
+[
+  {
+    "where": "星座线层 · 三个星群的连线",
+    "selector": ".tp-const g line",
+    "what": "宽屏下 SVG 随视口等比放大，0.8px 发丝线会被放大到 3px 以上，星座装饰从「极低存在感」变成抢眼的粗线，破坏夜空氛围的克制感。",
+    "measure": {"strokeWidth": 0.8, "viewport": "390x844 / 1440x900 双档"},
+    "fix": "为所有连线加 vector-effect=\"non-scaling-stroke\"，任何视口下保持 0.8px 发丝线。",
+    "resolved": true
+  },
+  {
+    "where": "星卡悬停态 · 以图搜图",
+    "selector": ".tp-btn:hover",
+    "what": "第一轮截图里悬停高亮不够突出，星核点亮与边框辉光与其他按钮差异不明显，「点亮星座」的签名动效没立起来。",
+    "measure": {"borderMix": "55%", "glowMix": "38%", "ringMix": "12%", "glowRadius": "36px"},
+    "fix": "边框强调 46→55%、星卡辉光 32→38%、星核外环 62→68%、辉光半径 34→36px。第二轮截图已确认「以图搜图」高亮明显。",
+    "resolved": true
+  },
+  {
+    "where": "入场动画 · 星核错峰浮起",
+    "selector": "body.loaded",
+    "what": "入口依赖 rAF 后挂 body.loaded，若页面在后台标签打开则动画冻结、首帧为空（截图环境暴露）。真实页面为前台打开不受影响。",
+    "measure": {"visibilityState": "hidden 时 opacity=0"},
+    "fix": "真实工程移植改为 .tool-page.on 触发入场（纯 CSS，无 rAF 依赖）；原型保留现状。",
+    "resolved": true
+  }
+]

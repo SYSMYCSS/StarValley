@@ -1,0 +1,31 @@
+{
+  "query": "现在来重写一下工具栏界面",
+  "signature": {
+    "ground": "dark",
+    "typeVoice": "sans-cool",
+    "imageWorld": "photo",
+    "layoutLogic": "axial",
+    "colorStrategy": "tri-role",
+    "motionVoice": "slow-push"
+  },
+  "why": {
+    "ground": "你指定的",
+    "typeVoice": "语义命中 1 个线索",
+    "imageWorld": "你指定的",
+    "layoutLogic": "你指定的",
+    "colorStrategy": "语义命中 1 个线索",
+    "motionVoice": "你指定的"
+  },
+  "open": [],
+  "divergence": {
+    "vsRecent": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "min": 0,
+    "require": 3
+  }
+}

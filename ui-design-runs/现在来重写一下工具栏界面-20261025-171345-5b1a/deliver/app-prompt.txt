@@ -1,0 +1,376 @@
+请根据以下**完整的 HTML 代码**创建一个网页应用：现在来重写一下工具栏界面 · 设计方案（产品界面）。
+技术类型 arch_type=jspage。
+
+**请直接使用提供的 HTML 代码，不要做任何修改、不要重写、不要精简、不要按你自己的理解重新设计。**
+这份 HTML 是已经定稿的设计，你的职责是把它原样上屏。
+图片链接已经全部替换成公网 URL，直接用即可。
+禁止新增任何交互、动效、组件或页面；禁止替换或补充图片；禁止调整配色、字号与间距。
+如果你认为某处可以改进，**不要改**，在总结里说明即可。
+
+完整 HTML 代码如下：
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta name="theme-color" content="#0B1120">
+<title>StarValley · 星谷工具页</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ══════════════════════════════════════════════════════════════════
+   StarValley · 工具页（滚轮翻出的第二页）· 视觉改版原型
+
+   世界：星谷的夜空。工具页借「星图」的世界——
+   每个工具是一颗星核，悬停即点亮对应的星座；
+   星云缓慢呼吸，星座线以极低存在感铺满夜空。
+
+   与起始页共用同一套世界令牌（--canvas/--world/--accent/--ink），
+   主题色切换时本页自动跟随，不会出现第二套配色。
+
+   机箱借鉴（不抄版式）：
+   - 满版壁纸 + 可控暗场 + 文字压在上层（gold/h5-cycle 的素材层机制）
+   - 内容即画面，纯 CSS/SVG 手绘夜空（gold/h5-qq2026 的零图片美术机制）
+   - 每类元素一个角色值，可点的才圆（scale-atlas 的圆角分工）
+   ══════════════════════════════════════════════════════════════════ */
+:root{
+  /* ── 世界令牌：与起始页同源，主题色可换 ── */
+  --canvas:#0B1120;   /* 蓝黑夜空（底） */
+  --world:#131C31;    /* 深蓝山脊（面板） */
+  --accent:#FFC94D;   /* 星辉琥珀金（唯一强调） */
+  --ink:#ECF0F8;      /* 暖白星芒（文字） */
+  --muted:#8A94AC;    /* 弱信息灰蓝 */
+  --line:rgba(236,240,248,.14);
+  --ease:cubic-bezier(.22,.61,.36,1);
+  /* 圆角角色：card 18（星卡）/ pill 999（星核与胶囊） */
+  --r-card:18px;
+  --r-pill:999px;
+  /* 深场阴影：内高光 + 深蓝环境影，不用纯黑单层 */
+  --shadow-card:0 1px 0 rgba(255,255,255,.05) inset,
+                0 18px 44px -22px rgba(2,6,16,.75);
+
+  /* ── 取景框：深夜靛机身 + 星夜台面（台面是产品世界的延伸） ── */
+  --frame:#0E1424;
+  --frame-2:#26304A;
+  --stage-1:#111A33;
+  --stage-2:#04060C;
+  --halo-1:#FFC94D;   /* 星辉金光斑 */
+  --halo-2:#8B7CF0;   /* 暮紫光斑（第二色，极低存在感） */
+  --halo-a:.26;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--canvas);color:var(--ink);overflow:hidden;
+  font-family:"Space Grotesk","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:24px}
+img,svg{display:block;max-width:100%}
+::selection{background:var(--accent);color:#1A1200}
+
+/* ── 桌面观看：套进手机取景框。台面不是一块纯色，是夜空本身 ── */
+.stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+  background:radial-gradient(130% 90% at 50% 8%,var(--stage-1),var(--stage-2) 72%)}
+.stage::before{content:"";position:absolute;inset:-18%;z-index:0;pointer-events:none;
+  opacity:var(--halo-a);filter:blur(90px);
+  background:
+    radial-gradient(38% 30% at 22% 24%,var(--halo-1),transparent 70%),
+    radial-gradient(42% 34% at 78% 74%,var(--halo-2),transparent 70%)}
+#app{position:relative;z-index:1;width:100%;height:100%;overflow:hidden;
+  background:var(--canvas)}
+@media(min-width:760px){
+  #app{width:390px;height:min(844px,86vh);border-radius:44px;
+    box-shadow:0 0 0 11px var(--frame),0 0 0 13px var(--frame-2),
+               0 44px 100px rgba(0,0,0,.5)}
+  .notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);
+    width:112px;height:26px;border-radius:15px;background:var(--frame);z-index:60}
+}
+@media(max-width:759px){.notch{display:none}.stage::before{display:none}}
+
+/* ── 仿真状态栏 ── */
+.statusbar{position:absolute;top:0;left:0;right:0;z-index:55;height:44px;padding:0 22px;
+  display:flex;align-items:center;justify-content:space-between;pointer-events:none;
+  font-size:13px;font-weight:600}
+.sb-r{display:flex;align-items:center;gap:5px}
+.sb-r i{display:block;background:currentColor;border-radius:1px}
+.sb-r .sig{width:15px;height:10px;
+  clip-path:polygon(0 72%,18% 72%,18% 100%,0 100%,0 72%,27% 46%,45% 46%,45% 100%,27% 100%,
+    27% 46%,54% 22%,72% 22%,72% 100%,54% 100%,54% 22%,82% 0,100% 0,100% 100%,82% 100%)}
+.sb-r .wifi{width:14px;height:10px;
+  clip-path:polygon(50% 100%,32% 74%,68% 74%,50% 100%,50% 66%,20% 40%,28% 30%,72% 30%,80% 40%,
+    50% 66%,50% 24%,8% 12%,14% 2%,86% 2%,92% 12%)}
+.sb-r .bat{width:22px;height:11px;border-radius:3px;position:relative;
+  box-shadow:inset 0 0 0 1px currentColor}
+.sb-r .bat::before{content:"";position:absolute;inset:2px;width:64%;
+  background:currentColor;border-radius:1px}
+
+/* ══ 工具页：整屏星图 ═══════════════════════════════════════════ */
+.tool-page{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:42px;padding:52px 24px 30px;
+  overflow:hidden}
+
+/* ① 满版壁纸层：真实壁纸放大模糊，工具页像从同一片夜空里长出来 */
+.tp-wall{position:absolute;inset:-6%;z-index:0;pointer-events:none;
+  filter:blur(26px) saturate(1.05);opacity:.55;
+  animation:wallPush 3.4s var(--ease) both}
+.tp-wall img{width:100%;height:100%;object-fit:cover}
+@keyframes wallPush{from{transform:scale(1.14);opacity:.15}to{transform:scale(1.05);opacity:.55}}
+
+/* ② 可控暗场：先保证可读，再谈好看（文字压图必备） */
+.tp-scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(11,17,32,.86) 0%,rgba(6,10,20,.80) 46%,
+    rgba(5,8,16,.94) 78%,rgba(3,6,12,.97) 100%)}
+
+/* ③ 星云层：强调色辉光缓慢呼吸，双副色极低存在感补深场 */
+.tp-nebula{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(46% 32% at 50% 4%,color-mix(in srgb,var(--accent) 13%,transparent),transparent 68%),
+    radial-gradient(36% 30% at 14% 86%,rgba(139,124,240,.09),transparent 72%),
+    radial-gradient(32% 28% at 86% 78%,rgba(76,120,255,.07),transparent 72%);
+  filter:blur(26px);
+  animation:breathe 9s var(--ease) infinite}
+@keyframes breathe{0%,100%{opacity:.8;transform:scale(1)}50%{opacity:1;transform:scale(1.045)}}
+
+/* ④ 星点层：JS 铺 36 颗，尺寸/亮度/闪烁周期各异 */
+.tp-stars{position:absolute;inset:0;z-index:3;pointer-events:none}
+.tp-stars i{position:absolute;border-radius:50%;background:#fff;
+  animation:twinkle var(--d,4s) ease-in-out infinite;opacity:var(--o,.6)}
+@keyframes twinkle{0%,100%{opacity:var(--o,.6);transform:scale(1)}
+  50%{opacity:calc(var(--o,.6)*.3);transform:scale(.8)}}
+
+/* ⑤ 星座线层：三个小星群，极低存在感，只铺四角不抢中轴 */
+.tp-const{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;
+  opacity:0;transition:opacity 1.2s var(--ease) .35s}
+.loaded .tp-const{opacity:1}
+
+/* ── 品牌行：双星标记 + 字标，星纪来自工具页自身 ── */
+.tp-brand{position:relative;z-index:5;display:flex;align-items:center;gap:14px;
+  font-size:12.5px;letter-spacing:.32em;color:var(--muted);
+  opacity:0;transform:translateY(8px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.loaded .tp-brand{opacity:1;transform:none}
+.tp-brand .bm{width:6px;height:6px;color:var(--accent);flex:none;
+  filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 70%,transparent))}
+.tp-brand b{font-weight:600;color:var(--ink)}
+
+/* ── 工具区：五颗星核，等宽对齐（新增模块需与此等宽） ── */
+.tp-tools{position:relative;z-index:5;display:flex;flex-wrap:wrap;
+  justify-content:center;align-items:flex-start;gap:24px}
+
+/* 星卡：可点的才是圆的 —— card 18px 星卡 + pill 星核 */
+.tp-btn{display:flex;flex-direction:column;align-items:center;gap:15px;
+  width:150px;padding:26px 12px 24px;
+  border:1px solid rgba(236,240,248,.12);border-radius:var(--r-card);
+  background:linear-gradient(168deg,rgba(255,255,255,.05) 0%,rgba(19,28,49,.58) 52%,rgba(19,28,49,.40) 100%);
+  box-shadow:var(--shadow-card);color:var(--muted);
+  opacity:0;transform:translateY(20px) scale(.96);
+  transition:opacity .5s var(--ease),transform .5s var(--ease),
+    border-color .3s,background .3s,box-shadow .3s}
+.loaded .tp-btn{opacity:1;transform:none}
+.loaded .tp-btn:nth-child(1){transition-delay:.10s}
+.loaded .tp-btn:nth-child(2){transition-delay:.15s}
+.loaded .tp-btn:nth-child(3){transition-delay:.20s}
+.loaded .tp-btn:nth-child(4){transition-delay:.25s}
+.loaded .tp-btn:nth-child(5){transition-delay:.30s}
+
+/* 星核：圆形光心，强调色只给它（M5 面积配额） */
+.tp-ico{position:relative;display:grid;place-items:center;width:66px;height:66px;
+  border-radius:var(--r-pill);
+  background:radial-gradient(circle at 50% 36%,color-mix(in srgb,var(--accent) 22%,transparent),
+    rgba(19,28,49,.92) 76%);
+  border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);
+  box-shadow:0 1px 0 rgba(255,255,255,.08) inset,
+    0 0 22px -6px color-mix(in srgb,var(--accent) 28%,transparent);
+  transition:border-color .3s,box-shadow .3s,transform .35s var(--ease)}
+.tp-ico svg{width:32px;height:32px;color:var(--accent);
+  filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 55%,transparent))}
+/* 星核外圈：悬停出现的公转虚线环，极慢 */
+.tp-ico::after{content:"";position:absolute;inset:-9px;border-radius:50%;
+  border:1px dashed color-mix(in srgb,var(--accent) 34%,transparent);
+  opacity:0;transition:opacity .35s var(--ease)}
+.tp-btn b{font-size:15px;font-weight:600;letter-spacing:.06em}
+
+/* 悬停：即时响应（覆盖入场 delay）+ 上浮 + 星核点亮 + 公转环出现 */
+.tp-btn:hover,.tp-btn.hov{transition-delay:0s;transform:translateY(-5px);
+  border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  background:color-mix(in srgb,var(--accent) 8%,rgba(19,28,49,.55));
+  color:var(--ink);
+  box-shadow:0 1px 0 rgba(255,255,255,.07) inset,
+    0 26px 54px -20px color-mix(in srgb,var(--accent) 38%,transparent)}
+.tp-btn:hover .tp-ico,.tp-btn.hov .tp-ico{transform:translateY(-2px) scale(1.06);
+  border-color:color-mix(in srgb,var(--accent) 68%,transparent);
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--accent) 12%,transparent),
+    0 0 36px -2px color-mix(in srgb,var(--accent) 40%,transparent)}
+.tp-btn:hover .tp-ico::after,.tp-btn.hov .tp-ico::after{opacity:1;animation:orbit 16s linear infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.tp-btn:active{transition-delay:0s;transform:translateY(-1px) scale(.97)}
+.tp-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.tp-btn:focus-visible .tp-ico::after{opacity:1;animation:orbit 16s linear infinite}
+
+/* 启动反馈：点击星核，一圈星芒炸开再回落（副作用用 toast 说明） */
+.tp-btn.launch .tp-ico{animation:flare .5s var(--ease)}
+@keyframes flare{0%{transform:scale(1)}38%{transform:scale(1.16)}100%{transform:scale(1)}}
+
+/* ── 提示行：导航说明，kbd 用发丝线小芯片 ── */
+.tp-hint{position:relative;z-index:5;display:flex;align-items:center;gap:8px;
+  font-size:11.5px;color:var(--muted);letter-spacing:.08em;
+  opacity:0;transform:translateY(8px);
+  transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.loaded .tp-hint{opacity:1;transform:none}
+.loaded .tp-hint{transition-delay:.55s}
+.tp-hint .sep{opacity:.5}
+.tp-hint kbd{border:1px solid var(--line);border-radius:6px;padding:2px 7px;
+  font:500 11px/1 "Space Grotesk",monospace;letter-spacing:.06em;color:var(--ink);
+  background:rgba(10,15,30,.5)}
+
+/* ── Toast：副作用一句话说明 ── */
+.toast{position:absolute;left:50%;bottom:38px;z-index:70;
+  transform:translate(-50%,14px);opacity:0;pointer-events:none;max-width:82%;
+  padding:11px 18px;border-radius:var(--r-pill);
+  background:rgba(6,9,18,.92);border:1px solid var(--line);font-size:13px;
+  white-space:nowrap;
+  transition:opacity .28s var(--ease),transform .28s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  .tp-wall{opacity:.55}
+  .tp-btn,.tp-brand,.tp-hint,.tp-const{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="stage"><div id="app">
+  <div class="notch"></div>
+
+  <div class="statusbar">
+    <span>17:13</span>
+    <span class="sb-r"><i class="sig"></i><i class="wifi"></i><i class="bat"></i></span>
+  </div>
+
+  <!-- ══ 工具页（滚轮下翻进入的第二页：星图） ══ -->
+  <section class="tool-page" id="toolPage" aria-label="工具栏">
+    <div class="tp-wall" aria-hidden="true"><img src="https://aka.doubaocdn.com/s/e2ooDUvG4I" alt=""></div>
+    <div class="tp-scrim" aria-hidden="true"></div>
+    <div class="tp-nebula" aria-hidden="true"></div>
+    <div class="tp-stars" id="tpStars" aria-hidden="true"></div>
+    <!-- 星座线：三个小星群，只铺四角（viewBox 与 #app 同高，slice 裁切保比例） -->
+    <svg class="tp-const" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g stroke="#FFC94D" stroke-width=".8" vector-effect="non-scaling-stroke" opacity=".14">
+        <line x1="308" y1="138" x2="346" y2="186"/><line x1="346" y1="186" x2="282" y2="232"/>
+        <line x1="282" y1="232" x2="326" y2="266"/>
+        <line x1="58" y1="286" x2="112" y2="262"/><line x1="112" y1="262" x2="92" y2="344"/>
+        <line x1="92" y1="344" x2="156" y2="332"/>
+        <line x1="252" y1="590" x2="306" y2="634"/><line x1="306" y1="634" x2="216" y2="662"/>
+        <line x1="216" y1="662" x2="252" y2="590"/>
+        <line x1="30" y1="700" x2="70" y2="736"/><line x1="70" y1="736" x2="112" y2="706"/>
+      </g>
+      <g fill="#FFC94D" opacity=".38">
+        <circle cx="308" cy="138" r="1.8"/><circle cx="346" cy="186" r="1.2"/>
+        <circle cx="282" cy="232" r="1.5"/><circle cx="326" cy="266" r="1.1"/>
+        <circle cx="58" cy="286" r="1.6"/><circle cx="112" cy="262" r="1.2"/>
+        <circle cx="92" cy="344" r="1.4"/><circle cx="156" cy="332" r="1.1"/>
+        <circle cx="252" cy="590" r="1.5"/><circle cx="306" cy="634" r="1.2"/>
+        <circle cx="216" cy="662" r="1.3"/><circle cx="70" cy="736" r="1.6"/>
+        <circle cx="112" cy="706" r="1.1"/><circle cx="30" cy="700" r="1.2"/>
+      </g>
+      <g fill="#FFFFFF" opacity=".5">
+        <circle cx="324" cy="204" r=".9"/><circle cx="86" cy="302" r=".8"/>
+        <circle cx="272" cy="614" r=".8"/><circle cx="50" cy="718" r=".7"/>
+      </g>
+    </svg>
+
+    <p class="tp-brand" aria-label="StarValley · 你的星夜入口">
+      <svg class="bm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 5.4 5.4 10 10.8 12-5.4 2-9.9 6.6-10.8 12C11.1 18.6 6.6 14 1.2 12 6.6 10 11.1 5.4 12 0Z" fill="currentColor"/></svg>
+      <b>StarValley</b> · 你的星夜入口
+      <svg class="bm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.9 5.4 5.4 10 10.8 12-5.4 2-9.9 6.6-10.8 12C11.1 18.6 6.6 14 1.2 12 6.6 10 11.1 5.4 12 0Z" fill="currentColor"/></svg>
+    </p>
+
+    <div class="tp-tools">
+      <button type="button" class="tp-btn" id="risBtn" data-t="以图搜图" title="以图搜图">
+        <span class="tp-ico"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,40H40A16,16,0,0,0,24,56V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40Zm0,160H40V56H216V200Zm-64-72a40,40,0,1,0,0,8.45V160a8,8,0,0,1-16,0V144a8,8,0,0,1,8-8h8a40,40,0,1,0,0,8V104a8,8,0,0,1,16,0v24A40,40,0,0,0,152,128Z"/></svg></span>
+        <b>以图搜图</b>
+      </button>
+      <button type="button" class="tp-btn" id="apiBtn" data-t="API合集" title="API 合集">
+        <span class="tp-ico"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"/></svg></span>
+        <b>API合集</b>
+      </button>
+      <button type="button" class="tp-btn" id="qrBtn" data-t="二维码" title="二维码生成">
+        <span class="tp-ico"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm0,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48ZM200,40H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-64,72V144a8,8,0,0,1,16,0v32a8,8,0,0,1-16,0Zm80-16a8,8,0,0,1-8,8H184v40a8,8,0,0,1-8,8H144a8,8,0,0,1,0-16h24V144a8,8,0,0,1,16,0v8h24A8,8,0,0,1,216,160Zm0,32v16a8,8,0,0,1-16,0V192a8,8,0,0,1,16,0Z"/></svg></span>
+        <b>二维码</b>
+      </button>
+      <button type="button" class="tp-btn" id="toolBtn" data-t="工具箱" title="工具箱">
+        <span class="tp-ico"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M224,64H176V56a24,24,0,0,0-24-24H104A24,24,0,0,0,80,56v8H32A16,16,0,0,0,16,80V192a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V80A16,16,0,0,0,224,64ZM96,56a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM224,80v32H192v-8a8,8,0,0,0-16,0v8H80v-8a8,8,0,0,0-16,0v8H32V80Zm0,112H32V128H64v8a8,8,0,0,0,16,0v-8h96v8a8,8,0,0,0,16,0v-8h32v64Z"/></svg></span>
+        <b>工具箱</b>
+      </button>
+      <button type="button" class="tp-btn" id="clockBtn" data-t="时钟" title="数字时钟">
+        <span class="tp-ico"><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-88v32a8,8,0,0,1-16,0V136h-8a8,8,0,0,1,0-16h24A8,8,0,0,1,144,128Z"/></svg></span>
+        <b>时钟</b>
+      </button>
+    </div>
+
+    <p class="tp-hint">向上滚动返回星谷<span class="sep">·</span><kbd>/</kbd> 快速聚焦搜索<span class="sep">·</span><kbd>Esc</kbd> 关闭面板</p>
+  </section>
+
+  <div class="toast" id="toast"></div>
+</div></div>
+
+<script>
+/* ── 星点层：36 颗随机星，尺寸/亮度/闪烁周期各异 ── */
+(function(){
+  const box=document.getElementById('tpStars');let h='';
+  for(let i=0;i<36;i++){
+    const x=(Math.random()*100).toFixed(2),y=(Math.random()*100).toFixed(2);
+    const sz=(Math.random()*1.6+.7).toFixed(1);
+    const o=(Math.random()*.45+.25).toFixed(2);
+    const d=(Math.random()*3.5+2).toFixed(1);
+    h+='<i style="left:'+x+'%;top:'+y+'%;width:'+sz+'px;height:'+sz+'px;--o:'+o+';--d:'+d+'s"></i>';
+  }
+  box.innerHTML=h;
+})();
+
+/* ── 副作用一句话说明 ── */
+const toastEl=document.getElementById('toast');let toastT;
+function toast(msg){
+  toastEl.textContent=msg;toastEl.classList.add('on');
+  clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),1600);
+}
+
+/* ── 启动反馈：点星核 → 星芒炸开 + 一句解释（同一状态函数） ── */
+const tpBtns=[...document.querySelectorAll('.tp-btn')];
+function launch(btn){
+  const name=btn.dataset.t;
+  btn.classList.remove('launch');void btn.offsetWidth;btn.classList.add('launch');
+  toast('正在打开 '+name+' …');
+  clearTimeout(btn._t);btn._t=setTimeout(()=>btn.classList.remove('launch'),600);
+}
+tpBtns.forEach(b=>{b.addEventListener('click',()=>launch(b));b.addEventListener('mousedown',e=>e.preventDefault());});
+
+/* ── 多条通路：点击之外，数字键 1–5 也能启动 ── */
+document.addEventListener('keydown',e=>{
+  const n=parseInt(e.key,10);
+  if(n>=1&&n<=5&&tpBtns[n-1]) launch(tpBtns[n-1]);
+  if(e.key==='Escape') toast('向上滚动即可返回星谷');
+});
+
+/* ── 入场：星座线淡入 + 星核错峰升起 ── */
+requestAnimationFrame(()=>document.body.classList.add('loaded'));
+
+/* ── 关键屏声明（截图器只枚举这里，一个按钮都不猜） ── */
+window.__UI_CAPTURE__={
+  reset:async()=>{ document.body.classList.remove('loaded');
+    tpBtns.forEach(b=>b.classList.remove('hov'));
+    requestAnimationFrame(()=>document.body.classList.add('loaded')); },
+  states:[
+    {id:'tool',  label:'工具页·星图', go:async()=>{}},
+    {id:'hover', label:'悬停点亮星核', go:async()=>{
+        const b=tpBtns[0]; if(b) b.classList.add('hov'); }},
+    {id:'launch',label:'启动反馈', go:async()=>{
+        const b=tpBtns[0]; if(b) launch(b); }}
+  ]};
+</script>
+</body>
+</html>
+
+
+请严格按照上面的 HTML 代码创建应用，不要做任何修改。

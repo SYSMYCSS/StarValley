@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API 合集 · StarValley</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd76b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 2l2.4 7.2H22l-6 4.4 2.3 7.2-6.3-4.5-6.3 4.5L8 13.6l-6-4.4h7.6z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="sky" data-parallax data-parallax-scale="1.06" aria-hidden="true"><canvas id="stars"></canvas><div class="vignette"></div></div>
+
+<header class="topbar">
+  <a class="brand" href="../../index.html" title="返回 StarValley">
+    <span class="brand-star">★</span>
+    <span class="brand-name">StarValley<em>·API 合集</em></span>
+  </a>
+  <div class="stats">
+    <span class="stat"><b id="statTotal">0</b> 个接口</span>
+    <span class="stat"><b id="statCat">0</b> 个分类</span>
+  </div>
+</header>
+
+<main class="main">
+  <section class="hero">
+    <p class="eyebrow"><span class="dot"></span>APICollect · 接口合集</p>
+    <h1>收集常用的免费 <span class="accent">API</span> 接口</h1>
+    <p class="desc">一键复制调用、随时打开文档。纯前端本地数据，无后端依赖。</p>
+  </section>
+
+  <div class="search-bar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="searchInput" type="text" placeholder="搜索接口名称、描述或网址…" autocomplete="off">
+    <button id="searchClear" class="clear" title="清空">×</button>
+  </div>
+
+  <div id="categoryBar" class="category-bar"></div>
+  <div id="apiGrid" class="api-grid"></div>
+  <div id="empty" class="empty" style="display:none">
+    <div class="empty-star">✦</div>
+    <h3>没有找到匹配的接口</h3>
+    <p>换个关键词试试</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <span>StarValley · 你的星夜入口</span>
+  <a href="../../index.html">← 返回起始页</a>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="../../js/bg-parallax.js"></script>
+<script src="../../js/bgfx-ui.js"></script>
+</body>
+</html>

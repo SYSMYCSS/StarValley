@@ -1,0 +1,26 @@
+﻿{
+  "ok": true,
+  "identity": "user",
+  "data": {
+    "document": {
+      "content": "<title>现在来重写一下工具栏界面 · 设计方案</title><p>StarValley 是你的星夜入口，唯独滚轮翻出的工具页还停在一行功能按钮的「工具感」里。这一稿把工具页接回夜空：五个工具是一颗颗星核，悬停即点亮，进入即星图。</p><h1>把工具页，接回星谷的夜空</h1><p>我们怎么理解这件事、看到了什么机会、设计主张与视觉语言——上半篇讲这一稿为什么长这样。</p><html5-block alt=\"现在来重写一下工具栏界面 · 设计方案\" data-ref=\"html5_1\"></html5-block><h1>他会怎么走进这片星图</h1><p>关键界面、为什么对你有效、下一步——下半篇讲它用起来是什么感觉。</p><html5-block alt=\"现在来重写一下工具栏界面 · 设计方案\" data-ref=\"html5_2\"></html5-block><h1>一句话总结</h1><callout emoji=\"✨\"><p><b>工具不是按钮，是星谷夜空里的五颗星。</b>悬停即点亮，进入即星图——这句话还能长到壁纸、星相与看板娘身上，让星谷成套。</p></callout><img name=\"cover.jpg\" mime=\"image/jpeg\" scale=\"1.000000\" src=\"TO7Xbbog3oTYNbxnFSvco5FXnpb\"/>",
+      "document_id": "SyN2dyqh8op4ILxgDvucsQs2nWd",
+      "reference_map": {
+        "html5-block": {
+          "html5_1": {
+            "path": "@doc-fetch-resources/SyN2dyqh8op4ILxgDvucsQs2nWd/html5_1.html"
+          },
+          "html5_2": {
+            "path": "@doc-fetch-resources/SyN2dyqh8op4ILxgDvucsQs2nWd/html5_2.html"
+          }
+        }
+      },
+      "revision_id": 6,
+      "title": "现在来重写一下工具栏界面 · 设计方案",
+      "url": "https://my.feishu.cn/docx/SyN2dyqh8op4ILxgDvucsQs2nWd"
+    }
+  },
+  "citations": [
+    "<document reference_id=\"https://my.feishu.cn/docx/SyN2dyqh8op4ILxgDvucsQs2nWd\"><title>现在来重写一下工具栏界面 · 设计方案</title><source_type>2</source_type><url>https://my.feishu.cn/docx/SyN2dyqh8op4ILxgDvucsQs2nWd</url></document>"
+  ]
+}
