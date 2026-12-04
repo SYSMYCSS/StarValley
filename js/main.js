@@ -1198,7 +1198,7 @@ document.addEventListener('click',e=>{
   if(!tileAdd.hidden&&!tileAdd.contains(e.target)&&!document.getElementById('addTileBtn').contains(e.target)) closeTileAdd();
 });
 
-/* ── 关于卡片（点击看板娘打开 · 单卡片上下两块） ─────────── */
+/* ── 关于卡片（点击顶栏关于按钮打开 · 单卡片上下两块） ─────────── */
 const aboutPop=document.getElementById('aboutPop');
 const aboutPagesEl=document.getElementById('aboutPages');
 const aboutDotsEl=document.getElementById('aboutDots');
@@ -1218,14 +1218,11 @@ const AB_PAGES=[
   +'<div class="ab-kv"><span><b>前端</b>原生 HTML / CSS / JS</span>'
   +'<span><b>天文</b>astronomy-engine 星座推算</span>'
   +'<span><b>天气</b>Open-Meteo 免费接口（无需 Key）</span>'
-  +'<span><b>看板娘</b>easy-live2d · Pixi.js · Cubism Core</span>'
   +'<span><b>存储</b>偏好与设置仅保存在本地浏览器 localStorage</span>'
   +'<span><b>定位</b>仅用于天气与星座推算，可拒绝</span>'
   +'<span><b>网络</b>天气与二维码解析会按需请求第三方服务</span></div>',
   '<p><b>版本</b> v1.0 · 星辉金</p>'
-  +'<div class="ab-kv"><span><b>致谢</b>easy-live2d（MIT）</span>'
-  +'<span><b>致谢</b>Pixi.js · astronomy-engine</span>'
-  +'<span><b>模型</b>Live2D 示例模型版权归原作者所有</span>'
+  +'<div class="ab-kv"><span><b>致谢</b>astronomy-engine</span>'
   +'<span><b>声明</b>偏好仅存本地；天气与二维码解析会访问第三方服务</span></div>'
 ];
 let abPage=0;
@@ -1260,79 +1257,13 @@ function closeAbout(){
   syncCardScrim();
 }
 document.getElementById('aboutClose').addEventListener('click',closeAbout);
-document.addEventListener('sv:model-click',openAbout);
+document.getElementById('aboutBtn').addEventListener('click',openAbout);
 document.addEventListener('click',e=>{
-  /* iframe 内容点击不冒泡到父文档，此处无需拦截模型区域 */
+  /* 点击关于卡片外部时关闭卡片 */
   if(aboutPop.classList.contains('open')&&!aboutPop.contains(e.target)) closeAbout();
 });
 renderAbout();
 
-/* ── Live2D iframe 桥接：鼠标坐标转发 + 模型点击消息 ────── */
-const l2dFrame=document.getElementById('live2dFrame');
-const l2dToggle=document.getElementById('l2dToggle');
-const L2D_ON_KEY='sv-l2d-on';
-let l2dLoaded=false; /* 是否已注入 live2d-frame.html（about:blank 卸载后需重置） */
-function l2dEnabled(){ return localStorage.getItem(L2D_ON_KEY)!=='0'; }
-function syncL2DToggle(){
-  l2dToggle.classList.toggle('on',l2dEnabled());
-  l2dToggle.setAttribute('aria-checked',String(l2dEnabled()));
-}
-function setL2DEnabled(on){
-  localStorage.setItem(L2D_ON_KEY,on?'1':'0');
-  syncL2DToggle();
-  if(on){
-    l2dFrame.style.display='';
-    if(!l2dLoaded){
-      l2dLoaded=true;
-      l2dFrame.setAttribute('src','live2d-frame.html');
-    }
-  }else{
-    /* 彻底停用：卸载模型文档，停止 iframe 后台运行 */
-    l2dLoaded=false;
-    l2dFrame.setAttribute('src','about:blank');
-    l2dFrame.style.display='none';
-  }
-}
-l2dToggle.addEventListener('click',()=>setL2DEnabled(!l2dEnabled()));
-/* 空闲后再注入模型页面：sandbox opaque 来源独立进程加载，
- * 注入发生在初始交互之后，首屏与交互高峰不受影响。 */
-(function bootL2D(){
-  syncL2DToggle();
-  if(!l2dEnabled()){
-    l2dFrame.style.display='none';
-    return;
-  }
-  function doBoot(){
-    if(l2dLoaded) return;
-    l2dLoaded=true;
-    l2dFrame.setAttribute('src','live2d-frame.html');
-  }
-  if('requestIdleCallback' in window){
-    requestIdleCallback(()=>setTimeout(doBoot,600),{timeout:4000});
-  }else{
-    window.addEventListener('load',()=>setTimeout(doBoot,1000));
-  }
-})();
-function sendL2D(x,y){
-  if(!l2dEnabled()||!l2dFrame||!l2dFrame.contentWindow) return;
-  try{ l2dFrame.contentWindow.postMessage({type:'sv-l2d-move',x:x,y:y},'*'); }catch(e){}
-}
-window.addEventListener('mousemove',e=>{
-  if(!l2dEnabled()||!l2dFrame) return;
-  const r=l2dFrame.getBoundingClientRect();
-  const cx=r.left+r.width/2, cy=r.top+r.height/2;
-  const nx=((e.clientX-cx)/(window.innerWidth/2));
-  const ny=((e.clientY-cy)/(window.innerHeight/2));
-  sendL2D(nx,ny);
-},{passive:true});
-window.addEventListener('mouseleave',()=>{
-  if(!l2dEnabled()||!l2dFrame||!l2dFrame.contentWindow) return;
-  try{ l2dFrame.contentWindow.postMessage({type:'sv-l2d-reset'},'*'); }catch(e){}
-});
-window.addEventListener('message',e=>{
-  const d=e.data||{};
-  if(d.type==='sv-l2d-click') document.dispatchEvent(new CustomEvent('sv:model-click'));
-});
 
 renderTiles();
 

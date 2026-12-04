@@ -673,11 +673,7 @@ body.focus-mode .search-form{
   transition:opacity .42s var(--ease),backdrop-filter .42s var(--ease)!important;
   transition-delay:0s!important}
 
-/* ── Live2D 看板娘（iframe 隔离：独立渲染进程，不阻塞首屏） ── */
-.live2d-frame{position:fixed;right:18px;bottom:64px;z-index:28;
-  width:220px;height:280px;border:0;background:transparent;pointer-events:auto}
-
-/* ── 关于卡片（点击看板娘打开，单卡片上下两块） ─────────── */
+/* ── 关于卡片（点击顶栏关于按钮打开，单卡片上下两块） ─────────── */
 .about-pop{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%) scale(.97);
   z-index:45;width:min(420px,calc(100vw - 48px));
   background:rgba(13,20,37,.95);backdrop-filter:blur(20px);
@@ -712,10 +708,6 @@ body.focus-mode .search-form{
 .ab-author{border:1px dashed var(--line);border-radius:var(--r-control);
   padding:14px 16px;background:rgba(19,28,49,.35)}
 .ab-pending{font-size:12.5px;line-height:1.8;color:var(--muted);letter-spacing:.03em;margin:0}
-
-@media(max-width:900px){
-  .live2d-frame{right:10px;bottom:66px;width:150px;height:190px}
-}
 
 /* ── 自绘滚动条：不使用系统原生滚动条/滚动槽，贴合星空主题 ── */
 /* Firefox：滚动条色必须用具体色值，var(--accent) 跟随主题 */

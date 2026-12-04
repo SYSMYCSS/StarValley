@@ -16,7 +16,7 @@
   };
   let busy=false,loaded=false;
 
-  /* 精确定位：搜索框下缘到视口底部 50% 处，上下限保护（不贴框、不落看板娘/提示条区） */
+  /* 精确定位：搜索框下缘到视口底部 50% 处，上下限保护（不贴框、不落提示条区） */
   function layout(){
     const sb=document.getElementById('searchBox');
     if(!sb) return;

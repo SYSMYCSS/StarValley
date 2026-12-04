@@ -25,7 +25,6 @@ npx serve .
 - **个性化**：内置壁纸、自定义壁纸 API、主题色、背景跟随幅度
 - **天气**：浏览器定位 + Open-Meteo，当前天气、日出日落、5 天预报
 - **星相**：本地 astronomy-engine 推算头顶星座、月相、可见行星（按需加载）
-- **Live2D**：sandbox iframe 隔离加载，鼠标目光跟随，点击模型打开“关于”
 - **API 合集**：约 20 个免费接口，分类/搜索/复制
 - **工具箱**：JSON、时间戳、URL、UUID、文本统计、进制、颜色、正则测试、Base64、JWT、哈希、AES-GCM、摩斯；左侧搜索、`/` 快捷聚焦、`#工具名` 深链
 - **二维码**：自定义码点/码眼/颜色/背景/Logo/旋转/纠错，PNG 下载，图片解析
@@ -39,12 +38,11 @@ css/style.css           主站样式
 js/main.js              主站逻辑
 js/bg-parallax.js       背景视差引擎
 js/bgfx-ui.js           子页面视差设置浮层
-live2d-frame.html       Live2D 独立 iframe
 apps/api-collect/       免费 API 合集
 apps/tools/             本地开发/编码工具
 apps/qrcode/            二维码生成与解析
 apps/clock/             全屏数字时钟
-assets/                 壁纸、截图、Live2D 模型源文件
+assets/                 壁纸、截图与站点素材
 js/vendor/              本地第三方依赖
 ```
 
@@ -59,11 +57,8 @@ js/vendor/              本地第三方依赖
 ## 第三方与许可
 
 - `astronomy-engine`：MIT，版权归 Don Cross。
-- `easy-live2d` / Pixi.js / Live2D Cubism Core：遵循各自许可；Live2D 示例模型版权归原作者所有。
-- 发布或再分发前，请确认 Live2D Cubism Core 与模型的使用许可，并保留对应版权声明。
 
 ## 已知待办
 
-- `js/vendor/live2d-model.js`、`js/vendor/easy-live2d.bundle.js`、`js/vendor/live2dcubismcore.min.js`、`js/live2d.js` 目前未被页面引用；`live2d-frame.html` 内联了同一套运行时。确认后可删除重复副本，或改为 iframe 引用外部文件。
-- 根目录的 `_l2dbuild/`、`_src*.txt`、`_mf.txt`、`_params.txt`、`_q.txt`、`shot-*.png`、`bu_*.png` 等为调试残留，可移至 `docs/` 或删除。
+- 根目录的 `_src*.txt`、`_mf.txt`、`_params.txt`、`_q.txt`、`shot-*.png`、`bu_*.png` 等为调试残留，可移至 `docs/` 或删除。
 - 尚无自动化测试；建议为进制转换、UUID、MD5、颜色、月相等纯函数补充测试向量。
