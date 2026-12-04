@@ -23,9 +23,6 @@
 <!-- 搜索聚焦模糊层 -->
 <div class="focus-scrim" aria-hidden="true"></div>
 
-<!-- 鼠标星轨 · 星座线层（canvas 由 js/star-trail.js 渲染，pointer-events:none 不拦交互） -->
-<canvas class="star-trail" id="starTrail" aria-hidden="true"></canvas>
-
 <!-- 顶栏 -->
 <header class="topbar rv" style="transition-delay:.04s">
   <a class="brand" href="#" aria-label="StarValley 首页">
@@ -39,9 +36,6 @@
     </button>
     <button class="icon-btn" id="astroBtn" aria-label="星相运轨" title="星相运轨">
       <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M231.67,128,187.88,94.53,184.1,42a8,8,0,0,0-13.7-4.66L128,82.2,85.6,37.33a8,8,0,0,0-13.7,4.66L68.12,94.53,24.33,128a8,8,0,0,0,0,12.68l43.79,33.47,3.78,52.56a8,8,0,0,0,13.7,4.66L128,173.8l42.4,44.87a8,8,0,0,0,13.7-4.66l3.78-52.56,43.79-33.47A8,8,0,0,0,231.67,128Z"/></svg>
-    </button>
-    <button class="icon-btn" id="aboutBtn" aria-label="关于 StarValley" title="关于 StarValley">
-      <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm0,156a16,16,0,1,1,16-16A16,16,0,0,1,128,180Zm16-56a16,16,0,0,1-32,0V80a16,16,0,0,1,32,0Z"/></svg>
     </button>
     <button class="icon-btn" id="openPanel" aria-label="打开设置">
       <svg width="20" height="20" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"/></svg>
@@ -154,6 +148,10 @@
         <span class="tp-ico"><svg width="34" height="34" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-88v32a8,8,0,0,1-16,0V136h-8a8,8,0,0,1,0-16h24A8,8,0,0,1,144,128Z"/></svg></span>
         <b>时钟</b>
       </button>
+      <button type="button" class="tp-btn" id="aboutBtn" title="关于 StarValley">
+        <span class="tp-ico"><svg width="34" height="34" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-16,0V120a8,8,0,0,1,16,0Zm-8-72a12,12,0,1,1,12-12A12,12,0,0,1,136,104Z"/></svg></span>
+        <b>关于</b>
+      </button>
     </div>
     <p class="tp-hint">向上滚动返回星谷<span class="sep">·</span><kbd>/</kbd> 快速聚焦搜索<span class="sep">·</span><kbd>Esc</kbd> 关闭面板</p>
   </section>
@@ -172,18 +170,8 @@
     <section data-minimal>
       <h4>极简模式</h4>
       <div class="api-row">
-        <span class="api-hint" style="margin:0;padding:0">关闭鼠标特效、背景跟随、自定义壁纸与全部控件动画，界面保持静态</span>
+        <span class="api-hint" style="margin:0;padding:0">关闭背景跟随、自定义壁纸与全部控件动画，界面保持静态</span>
         <span class="toggle" id="minimalToggle" role="switch" aria-checked="false" tabindex="0" title="开启/关闭极简模式"></span>
-      </div>
-    </section>
-    <section data-minimal-hide>
-      <h4>壁纸</h4>
-      <div class="wall-grid" id="wallGrid">
-        <button data-wall="assets/hero.jpg" class="on" aria-label="星辉银河"><img src="assets/hero.jpg" alt="星辉银河壁纸"></button>
-        <button data-wall="assets/wall-aurora.jpg" aria-label="极光之夜"><img src="assets/wall-aurora.jpg" alt="极光之夜壁纸"></button>
-        <button data-wall="assets/wall-dusk.jpg" aria-label="暮紫山谷"><img src="assets/wall-dusk.jpg" alt="暮紫山谷壁纸"></button>
-        <button data-wall="assets/wall-gold.jpg" aria-label="碎金山脊"><img src="assets/wall-gold.jpg" alt="碎金山脊壁纸"></button>
-        <button data-wall="assets/wall-peak.jpg" aria-label="雪峰晨雾"><img src="assets/wall-peak.jpg" alt="雪峰晨雾壁纸"></button>
       </div>
     </section>
     <section data-minimal-hide>
@@ -206,17 +194,6 @@
       </div>
     </section>
     <section data-minimal-hide>
-      <h4>鼠标星轨</h4>
-      <div class="api-row">
-        <span class="api-hint" style="margin:0;padding:0">鼠标划过时连出星座线，颜色随主题色</span>
-        <span class="toggle" id="trailToggle" role="switch" aria-checked="true" tabindex="0" title="开启/关闭鼠标星轨"></span>
-      </div>
-      <div class="api-row" style="margin-top:10px">
-        <input id="trailRange" type="range" min="0" max="100" step="5" value="60" aria-label="星轨强度" style="padding:0;margin:0;border:0;height:4px;-webkit-appearance:none;appearance:none;background:rgba(255,255,255,.14);border-radius:2px">
-        <span class="api-hint" style="margin:0;padding:0;min-width:44px;text-align:right;font-family:'Microsoft YaHei','微软雅黑',sans-serif;font-weight:700" id="trailVal">60%</span>
-      </div>
-    </section>
-    <section data-minimal-hide>
       <h4>主题色</h4>
       <div class="swatches" id="swatches">
         <button data-c="#FFC94D" class="on" style="--c:#FFC94D"><i></i>星辉金<svg class="ck" width="15" height="15" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></svg></button>
@@ -226,7 +203,7 @@
       </div>
     </section>
   </div>
-  <footer class="panel-foot">偏好保存在本地浏览器 · 壁纸、主题色与 API 设置随开随换</footer>
+  <footer class="panel-foot">偏好保存在本地浏览器 · 主题色与 API 设置随开随换</footer>
 </aside>
 
 <!-- 星相运轨 · 侧边栏 -->
@@ -336,7 +313,7 @@
 <!-- 统一卡片模糊遮罩层（模糊半径从 0 逐渐增大） -->
 <div class="card-scrim" id="cardScrim" aria-hidden="true"></div>
 
-<!-- 关于卡片（点击顶栏关于按钮打开） -->
+<!-- 关于卡片（工具栏"关于"按钮打开） -->
 <div class="about-pop" id="aboutPop" role="dialog" aria-label="关于 StarValley">
   <header class="ab-head">
     <h3>关于</h3>
@@ -382,10 +359,8 @@
 
 <!-- 背景跟随视差引擎 -->
 <script src="js/bg-parallax.js?v=2"></script>
-<!-- 鼠标星轨 · 星座线引擎 -->
-<script src="js/star-trail.js?v=4"></script>
 <!-- 天文引擎按需加载：首次打开「星相运轨」时由 main.js 注入，避免阻塞首屏 -->
-<script src="js/main.js?v=23"></script>
+<script src="js/main.js?v=25"></script>
 <script src="js/quote.js?v=2"></script>
 </body>
 </html>

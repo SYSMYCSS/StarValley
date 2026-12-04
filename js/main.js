@@ -183,12 +183,31 @@ q.addEventListener('blur',()=>focusExitTimer=setTimeout(()=>{
 window.addEventListener('resize',()=>{
   if(document.body.classList.contains('focus-mode')) layoutFocus();
 });
-/* 点击下拉面板内的按钮/链接时不移走搜索框焦点（mousedown 默认会把焦点移到可聚焦元素上，
-   触发 blur → 聚焦模式退出、面板随搜索栏回位，正在进行的点击被移动打断而失败） */
+/* 聚焦模式下，下拉面板内任意位置的 mousedown 都阻止默认行为：防止焦点从搜索框移走
+   （mousedown 默认会把焦点移到可聚焦元素或 body 上，触发 blur → 聚焦模式退出、面板随
+   搜索栏回位，导致点击面板空白、磁贴间隙、历史空白也被当成“离开搜索”而复位）。
+   真正的失焦复位只应来自点击面板外部区域或 Tab 移出面板。
+   仅放行可滚动容器（历史列表）右侧滚动条的拖拽。 */
 suggestEl.addEventListener('mousedown',e=>{
   if(!document.body.classList.contains('focus-mode')) return;
-  const t=e.target.closest?e.target.closest('button,a'):null;
-  if(t&&suggestEl.contains(t)) e.preventDefault();
+  const hitScrollbar=(el,cx)=>{
+    const r=el.getBoundingClientRect();
+    const ov=getComputedStyle(el).overflowY;
+    return (ov==='auto'||ov==='scroll')&&cx>r.right-18;
+  };
+  for(let el=e.target;el&&el!==suggestEl;el=el.parentElement){
+    if(hitScrollbar(el,e.clientX)) return;
+  }
+  if(hitScrollbar(suggestEl,e.clientX)) return;
+  e.preventDefault();
+});
+/* 点击搜索框容器（图标、提示键、边框等非输入区）时：已聚焦则保持焦点，
+   未聚焦则聚焦到输入框，避免这类点击把焦点落到 body 而误触发失焦复位 */
+searchBox.addEventListener('mousedown',e=>{
+  if(e.target===q) return;
+  if(e.target.closest&&e.target.closest('#engineMenu')) return;
+  e.preventDefault();
+  if(!document.body.classList.contains('focus-mode')) q.focus();
 });
 document.getElementById('suggest').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return;
@@ -234,11 +253,10 @@ document.getElementById('closePanel').onclick=()=>openPanel(false);
 scrim.onclick=()=>{ openPanel(false); closeAstro(); closeWeather(); };
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeAstro();closeWeather();closeEngineMenu();openPanel(false);closeTileMgr();closeTileAdd();closeAbout();}});
 
-/* ── 壁纸切换 ── */
+/* ── 壁纸切换（保留 hero + 自定义壁纸 API） ── */
 const bgImg=document.getElementById('bgImg');
-const wallGrid=document.getElementById('wallGrid');
 const savedWall=localStorage.getItem('sv-wall');
-if(savedWall) setWall(savedWall,true);
+if(savedWall&&savedWall.startsWith('assets/hero')) setWall(savedWall,true);
 function crossfadeWall(url,instant){
   if(!instant) bgImg.classList.add('switching');
   bgImg.style.opacity=0;
@@ -257,12 +275,8 @@ function setWall(name,silent){
   const cur=bgImg.getAttribute('src');
   if(!silent && name===cur) return;
   crossfadeWall(name,silent);
-  wallGrid.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.wall===name));
   localStorage.setItem('sv-wall',name);
 }
-wallGrid.addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return; setWall(b.dataset.wall);
-});
 
 /* ── 主题色 ── */
 const swatches=document.getElementById('swatches');
@@ -292,8 +306,7 @@ window.__UI_CAPTURE__={
   states:[
     {id:"home",  label:"起始页 · 默认"},
     {id:"focus", label:"搜索聚焦", go:async()=>{document.getElementById('q').focus();}},
-    {id:"panel", label:"设置面板", go:async()=>{openPanel(true);}},
-    {id:"aurora",label:"切换壁纸 · 极光之夜", go:async()=>{setWall('wall-aurora.jpg');setAccent('#7FE8C4');}}
+    {id:"panel", label:"设置面板", go:async()=>{openPanel(true);}}
   ],
   reset:async()=>{
     openPanel(false);
@@ -306,15 +319,14 @@ window.__UI_CAPTURE__={
 /* ── 极简模式：一键关闭全部特效/动画，设置面板只保留本开关 ── */
 const MINIMAL_KEY='sv-minimal';
 const minimalToggle=document.getElementById('minimalToggle');
-let minimalPrev={trail:null,bgfx:null};   /* 记录关闭前的开关状态，退出极简时恢复 */
+let minimalPrev={bgfx:null};   /* 记录关闭前的开关状态，退出极简时恢复 */
 function minimalOn(){ return localStorage.getItem(MINIMAL_KEY)==='1'; }
 function applyMinimal(on){
   document.body.classList.toggle('minimal',on);
   minimalToggle.classList.toggle('on',on);
   minimalToggle.setAttribute('aria-checked',String(on));
   if(on){
-    /* 鼠标星轨、背景视差：暂停并记录原状态（silent：不改写持久配置） */
-    if(window.SV_TRAIL){ minimalPrev.trail=window.SV_TRAIL.get().enabled; window.SV_TRAIL.setEnabled(false,true); }
+    /* 背景视差：暂停并记录原状态（silent：不改写持久配置） */
     if(window.SV_BGFX){ minimalPrev.bgfx=window.SV_BGFX.get().enabled; window.SV_BGFX.setEnabled(false,true); }
     /* 星相运轨：关闭侧边栏 */
     closeAstro();
@@ -325,9 +337,8 @@ function applyMinimal(on){
       setWall(saved&&saved.startsWith('assets/')?saved:'assets/hero.jpg',true);
     }
   }else{
-    if(window.SV_TRAIL&&minimalPrev.trail!=null) window.SV_TRAIL.setEnabled(minimalPrev.trail,true);
     if(window.SV_BGFX&&minimalPrev.bgfx!=null) window.SV_BGFX.setEnabled(minimalPrev.bgfx,true);
-    syncBgfx(); syncTrail();
+    syncBgfx();
   }
 }
 minimalToggle.addEventListener('click',()=>{
@@ -513,38 +524,6 @@ bgfxRange.addEventListener('input',()=>{
   paintBgfxRange();
 });
 syncBgfx();
-
-/* ── 鼠标星轨设置 ── */
-const trailToggle=document.getElementById('trailToggle');
-const trailRange=document.getElementById('trailRange');
-const trailVal=document.getElementById('trailVal');
-function paintTrailRange(){
-  const min=+trailRange.min||0, max=+trailRange.max||100, v=+trailRange.value||0;
-  const pct=max>min?Math.round((v-min)/(max-min)*100):0;
-  const ac=window.SV_ACCENT_HEX||'#ffc94d';
-  trailRange.style.background='linear-gradient(90deg, '+ac+' 0%, '+ac+' '+pct+'%, rgba(255,255,255,.14) '+pct+'%)';
-}
-function syncTrail(){
-  if(!window.SV_TRAIL) return;
-  const st=window.SV_TRAIL.get();
-  trailToggle.classList.toggle('on',st.enabled);
-  trailToggle.setAttribute('aria-checked',String(st.enabled));
-  trailRange.value=st.strength;
-  trailVal.textContent=st.strength+'%';
-  paintTrailRange();
-}
-trailToggle.addEventListener('click',()=>{
-  if(!window.SV_TRAIL) return;
-  window.SV_TRAIL.setEnabled(!window.SV_TRAIL.get().enabled);
-  syncTrail();
-});
-trailRange.addEventListener('input',()=>{
-  if(!window.SV_TRAIL) return;
-  window.SV_TRAIL.setStrength(parseInt(trailRange.value,10));
-  trailVal.textContent=trailRange.value+'%';
-  paintTrailRange();
-});
-syncTrail();
 
 /* ── 星相运轨 ── */
 const astroBtn=document.getElementById('astroBtn');
@@ -1198,7 +1177,7 @@ document.addEventListener('click',e=>{
   if(!tileAdd.hidden&&!tileAdd.contains(e.target)&&!document.getElementById('addTileBtn').contains(e.target)) closeTileAdd();
 });
 
-/* ── 关于卡片（点击顶栏关于按钮打开 · 单卡片上下两块） ─────────── */
+/* ── 关于卡片（工具栏"关于"按钮打开 · 单卡片上下两块） ─────── */
 const aboutPop=document.getElementById('aboutPop');
 const aboutPagesEl=document.getElementById('aboutPages');
 const aboutDotsEl=document.getElementById('aboutDots');
@@ -1222,7 +1201,7 @@ const AB_PAGES=[
   +'<span><b>定位</b>仅用于天气与星座推算，可拒绝</span>'
   +'<span><b>网络</b>天气与二维码解析会按需请求第三方服务</span></div>',
   '<p><b>版本</b> v1.0 · 星辉金</p>'
-  +'<div class="ab-kv"><span><b>致谢</b>astronomy-engine</span>'
+  +'<div class="ab-kv"><span><b>致谢</b>Pixi.js · astronomy-engine</span>'
   +'<span><b>声明</b>偏好仅存本地；天气与二维码解析会访问第三方服务</span></div>'
 ];
 let abPage=0;
@@ -1259,27 +1238,39 @@ function closeAbout(){
 document.getElementById('aboutClose').addEventListener('click',closeAbout);
 document.getElementById('aboutBtn').addEventListener('click',openAbout);
 document.addEventListener('click',e=>{
-  /* 点击关于卡片外部时关闭卡片 */
-  if(aboutPop.classList.contains('open')&&!aboutPop.contains(e.target)) closeAbout();
+  if(aboutPop.classList.contains('open')&&!aboutPop.contains(e.target)
+     &&!document.getElementById('aboutBtn').contains(e.target)) closeAbout();
 });
 renderAbout();
-
 
 renderTiles();
 
 /* ── 页面加载：自动获取定位与实时天气 ──────────────────── */
 loadWeather();
 
-/* ── 首次进入欢迎弹窗（仅首次显示，只可通过按钮关闭，点击空白不关闭） ── */
+/* ── 首次进入欢迎弹窗（仅首次显示，只可通过按钮关闭，点击空白不关闭） ──
+ * 持久化双通道：localStorage + cookie 兜底。个别浏览器（无痕模式 / 关闭即清
+ * 站点数据 / 起始页存储被隔离）可能只清其中一种，双通道可尽量保证“确认过”
+ * 不会每次启动都丢失；任何存储异常都不影响弹窗正常关闭。 */
 (function(){
+  const KEY='sv-welcomed';
   const pop=document.getElementById('welcomePop');
   const go=document.getElementById('welcomeGo');
   if(!pop||!go) return;
-  if(localStorage.getItem('sv-welcomed')) return;
+  function readFlag(){
+    try{ if(localStorage.getItem(KEY)) return true; }catch(e){}
+    try{ if(document.cookie.indexOf(KEY+'=1')>-1) return true; }catch(e){}
+    return false;
+  }
+  function writeFlag(){
+    try{ localStorage.setItem(KEY,'1'); }catch(e){}
+    try{ document.cookie=KEY+'=1;max-age=31536000;path=/'; }catch(e){}
+  }
+  if(readFlag()) return;
   pop.hidden=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>pop.classList.add('on')));
   go.addEventListener('click',()=>{
-    localStorage.setItem('sv-welcomed','1');
+    writeFlag();
     pop.classList.remove('on');
     setTimeout(()=>{ pop.hidden=true; },520);
   });

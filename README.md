@@ -42,7 +42,7 @@ apps/api-collect/       免费 API 合集
 apps/tools/             本地开发/编码工具
 apps/qrcode/            二维码生成与解析
 apps/clock/             全屏数字时钟
-assets/                 壁纸、截图与站点素材
+assets/                 壁纸、截图和图标
 js/vendor/              本地第三方依赖
 ```
 
@@ -60,5 +60,4 @@ js/vendor/              本地第三方依赖
 
 ## 已知待办
 
-- 根目录的 `_src*.txt`、`_mf.txt`、`_params.txt`、`_q.txt`、`shot-*.png`、`bu_*.png` 等为调试残留，可移至 `docs/` 或删除。
 - 尚无自动化测试；建议为进制转换、UUID、MD5、颜色、月相等纯函数补充测试向量。
