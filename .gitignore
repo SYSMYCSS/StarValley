@@ -1,1 +1,29 @@
 .env
+.mcp.json
+
+# 已废弃的 Live2D 看板娘：模型与运行库
+assets/live2d/
+js/live2d.js
+live2d-frame.html
+js/vendor/live2d-model.js
+js/vendor/easy-live2d.bundle.js
+js/vendor/live2dcubismcore.min.js
+*.moc3
+*.motion3.json
+*.physics3.json
+*.cdi3.json
+*.pose3.json
+*userdata3.json
+
+# 构建与设计临时目录
+_l2dbuild/
+.creative-design/
+
+# 开发截图与临时文本
+shot-*.png
+bu_*.png
+_verify_*.png
+_*.txt
+
+# Node 依赖
+node_modules/
