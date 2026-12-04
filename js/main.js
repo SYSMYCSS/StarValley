@@ -627,26 +627,51 @@ const wpTemp=document.getElementById('wpTemp'),wpDesc=document.getElementById('w
   weatherNow=document.getElementById('weatherNow'),
   weatherCityShort=document.getElementById('weatherCityShort');
 const DEFAULT_LOC={lat:32.06,lng:118.78,label:'南京（默认）'};
-function getStoredLoc(){
-  const lat=localStorage.getItem('sv-lat'),lng=localStorage.getItem('sv-lng');
-  if(lat!=null&&lng!=null) return {lat:+lat,lng:+lng,label:'当前位置'};
-  return null;
+const LOC_TTL=6*60*60*1000;      /* 缓存坐标的可信时长 */
+const WCACHE_TTL=30*60*1000;     /* 天气缓存可先渲染的时长 */
+function readLocCache(){
+  try{
+    const lat=localStorage.getItem('sv-lat'),lng=localStorage.getItem('sv-lng');
+    if(lat==null||lng==null) return null;
+    return {lat:+lat,lng:+lng,at:+(localStorage.getItem('sv-loc-at')||0)};
+  }catch(e){ return null; }
 }
-function locate(){
-  return new Promise(res=>{
-    const stored=getStoredLoc();
-    if(stored) return res(stored);
-    if(!navigator.geolocation) return res(DEFAULT_LOC);
+/* 同步初值：绝不等待，让天气请求立刻发出 */
+function getInitialLoc(){
+  const c=readLocCache();
+  if(c) return {lat:c.lat,lng:c.lng,label:'当前位置',at:c.at,cached:true};
+  return {lat:DEFAULT_LOC.lat,lng:DEFAULT_LOC.lng,label:DEFAULT_LOC.label,at:0,cached:false};
+}
+let locPromise=null;
+/* 并行定位：低精度 + 3s 超时；失败后下次刷新可重试 */
+function resolveLoc(){
+  if(locPromise) return locPromise;
+  locPromise=new Promise(res=>{
+    if(!navigator.geolocation){ locPromise=null; return res(null); }
     navigator.geolocation.getCurrentPosition(
       p=>{
         const loc={lat:p.coords.latitude,lng:p.coords.longitude,label:'当前位置'};
-        localStorage.setItem('sv-lat',loc.lat);localStorage.setItem('sv-lng',loc.lng);
+        try{
+          localStorage.setItem('sv-lat',loc.lat);
+          localStorage.setItem('sv-lng',loc.lng);
+          localStorage.setItem('sv-loc-at',String(Date.now()));
+        }catch(e){}
         res(loc);
       },
-      ()=>{res(DEFAULT_LOC);},
-      {timeout:8000,maximumAge:600000}
+      ()=>{ locPromise=null; res(null); },
+      {enableHighAccuracy:false,timeout:3000,maximumAge:300000}
     );
   });
+  return locPromise;
+}
+/* 星相等旧调用：缓存新鲜直接返回，否则等一次并行定位 */
+async function locate(){
+  const c=readLocCache();
+  if(c&&Date.now()-c.at<LOC_TTL) return {lat:c.lat,lng:c.lng,label:'当前位置'};
+  const loc=await resolveLoc();
+  if(loc) return loc;
+  if(c) return {lat:c.lat,lng:c.lng,label:'当前位置'};
+  return DEFAULT_LOC;
 }
 const WMO={0:'晴',1:'基本晴',2:'少云',3:'多云',45:'雾',48:'雾凇',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',
   61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'冻雨',71:'小雪',73:'中雪',75:'大雪',77:'霰',
@@ -663,7 +688,7 @@ async function fetchWeather(loc){
     '&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,wind_speed_10m_max'+
     '&timezone=auto&forecast_days=5';
   const ctrl=new AbortController();
-  const t=setTimeout(()=>ctrl.abort(),12000);
+  const t=setTimeout(()=>ctrl.abort(),8000);
   try{
     const r=await fetch(u,{signal:ctrl.signal});
     clearTimeout(t);
@@ -697,40 +722,91 @@ async function fetchWeather(loc){
     };
   }catch(e){clearTimeout(t);throw e;}
 }
-async function loadWeather(){
-  weatherPop.classList.add('loading');
-  wpDesc.textContent='正在获取…';wpCity.textContent='定位中…';
+const WCACHE_KEY='sv-weather-cache';
+function readWeatherCache(){
   try{
-    const loc=await locate();
-    const w=await fetchWeather(loc);
-    if(weatherCityShort){
-      const short=loc.label==='当前位置'?'当前位置':loc.label.replace(/（默认）$/,'');
-      weatherCityShort.textContent=short+' ·';
+    const j=JSON.parse(localStorage.getItem(WCACHE_KEY)||'null');
+    if(!j||!j.w||!j.at||Date.now()-j.at>WCACHE_TTL) return null;
+    return j;
+  }catch(e){ return null; }
+}
+function writeWeatherCache(w,loc){
+  try{
+    localStorage.setItem(WCACHE_KEY,JSON.stringify({at:Date.now(),w:w,loc:{lat:loc.lat,lng:loc.lng,label:loc.label}}));
+  }catch(e){}
+}
+function renderWeather(w,loc){
+  if(weatherCityShort){
+    const short=loc.label==='当前位置'?'当前位置':loc.label.replace(/（默认）$/,'');
+    weatherCityShort.textContent=short+' ·';
+  }
+  wpTemp.textContent=w.temp+'°';
+  wpDesc.textContent=w.desc;
+  wpCity.textContent=loc.label;
+  wpFeels.textContent=w.feels+'°';
+  wpHum.textContent=w.hum+'%';
+  wpWind.textContent=w.wind+' km/h';
+  wpDir.textContent=w.dir;
+  wpPress.textContent=w.press+' hPa';
+  wpCloud.textContent=w.cloud+'%';
+  wpVis.textContent=w.vis+' km';
+  wpDay.textContent=w.min+' ~ '+w.max+'°';
+  wpSunrise.textContent=w.sunrise;
+  wpSunset.textContent=w.sunset;
+  weatherNow.textContent=w.desc+' '+w.temp+'°C';
+  const today=new Date();
+  wpForecast.innerHTML=w.forecast.map((f,i)=>{
+    const d=new Date(f.date+'T00:00:00');
+    const isToday=d.toDateString()===today.toDateString();
+    const label=isToday?'今天':WD_WEEK[d.getDay()];
+    return '<div class="fc-row"><span class="fc-d'+(isToday?' today':'')+'">'+label+
+      '</span><span class="fc-w">'+f.desc+'</span><span class="fc-t">'+f.max+'° <small>'+f.min+'°</small></span>'+
+      (f.rain!=null?'<span class="fc-p">雨 '+f.rain+'%</span>':'')+'</div>';
+  }).join('');
+}
+let weatherSeq=0;
+async function loadWeather(){
+  const seq=++weatherSeq;
+  weatherPop.classList.add('loading');
+
+  /* 1) 0 延迟：30 分钟内的旧天气先顶上，避免首屏空白 */
+  const cached=readWeatherCache();
+  if(cached) renderWeather(cached.w,cached.loc);
+  else { wpDesc.textContent='正在获取…'; wpCity.textContent='定位中…'; }
+
+  /* 2) 定位与天气同时启动：天气先用缓存坐标/默认城市发出，不等定位 */
+  const initial=getInitialLoc();
+  const resolved=resolveLoc();
+  let shownLoc=null;
+  try{
+    const w=await fetchWeather(initial);
+    if(seq!==weatherSeq) return;
+    renderWeather(w,initial);
+    writeWeatherCache(w,initial);
+    shownLoc=initial;
+    weatherPop.classList.remove('loading');
+  }catch(e){}
+
+  /* 3) 定位回来（最多 3s）：约 25km 内视为同城，不重复拉天气；跨城才静默校正 */
+  const loc=await resolved;
+  if(seq!==weatherSeq) return;
+  if(loc){
+    const far=!shownLoc||Math.abs(loc.lat-shownLoc.lat)>0.25||Math.abs(loc.lng-shownLoc.lng)>0.25;
+    if(far){
+      try{
+        const w=await fetchWeather(loc);
+        if(seq!==weatherSeq) return;
+        renderWeather(w,loc);
+        writeWeatherCache(w,loc);
+        shownLoc=loc;
+      }catch(e){}
+    }else{
+      if(weatherCityShort) weatherCityShort.textContent='当前位置 ·';
+      wpCity.textContent=loc.label;
     }
-    wpTemp.textContent=w.temp+'°';
-    wpDesc.textContent=w.desc;
-    wpCity.textContent=loc.label;
-    wpFeels.textContent=w.feels+'°';
-    wpHum.textContent=w.hum+'%';
-    wpWind.textContent=w.wind+' km/h';
-    wpDir.textContent=w.dir;
-    wpPress.textContent=w.press+' hPa';
-    wpCloud.textContent=w.cloud+'%';
-    wpVis.textContent=w.vis+' km';
-    wpDay.textContent=w.min+' ~ '+w.max+'°';
-    wpSunrise.textContent=w.sunrise;
-    wpSunset.textContent=w.sunset;
-    weatherNow.textContent=w.desc+' '+w.temp+'°C';
-    const today=new Date();
-    wpForecast.innerHTML=w.forecast.map((f,i)=>{
-      const d=new Date(f.date+'T00:00:00');
-      const isToday=d.toDateString()===today.toDateString();
-      const label=isToday?'今天':WD_WEEK[d.getDay()];
-      return '<div class="fc-row"><span class="fc-d'+(isToday?' today':'')+'">'+label+
-        '</span><span class="fc-w">'+f.desc+'</span><span class="fc-t">'+f.max+'° <small>'+f.min+'°</small></span>'+
-        (f.rain!=null?'<span class="fc-p">雨 '+f.rain+'%</span>':'')+'</div>';
-    }).join('');
-  }catch(e){
+  }
+
+  if(!shownLoc&&!cached){
     wpTemp.textContent='--°';
     wpDesc.textContent='获取失败';
     wpCity.textContent='点击右上角刷新重试';
@@ -755,6 +831,7 @@ weatherBtn.addEventListener('click',e=>{
 });
 document.getElementById('wpRefresh').addEventListener('click',e=>{
   e.stopPropagation();
+  locPromise=null;   /* 手动刷新时重新定位 */
   loadWeather();
 });
 document.getElementById('wpClose').addEventListener('click',e=>{
