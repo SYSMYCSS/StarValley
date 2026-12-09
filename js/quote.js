@@ -37,11 +37,13 @@
     quote.textContent='';
     quote.appendChild(main);
     const who=d.from_who||'',src=d.from||'';
+    /* 只在有署名/出处时输出作者行，避免出现孤零零的「——」 */
     if(who||src){
       const by=document.createElement('p');
       by.className='q-by';
       by.append(document.createTextNode('—— '));
       if(who){const b=document.createElement('b');b.textContent=who;by.appendChild(b);}
+      else{by.append(document.createTextNode(src));}
       // by.append(document.createTextNode('「'+src+'」'));
       quote.appendChild(by);
     }

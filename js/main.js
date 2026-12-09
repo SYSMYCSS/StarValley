@@ -49,6 +49,12 @@ tick(); setInterval(tick,1000);
 /* ── 搜索 ── */
 const searchBox=document.getElementById('searchBox');
 const q=document.getElementById('q');
+/* 小屏搜索框窄，占位文案改用短句，避免被引擎按钮截断 */
+const qPlaceholderFull=q.placeholder;
+const qMq=window.matchMedia('(max-width:640px)');
+function syncSearchPlaceholder(){ q.placeholder=qMq.matches?'搜索或输入网址':qPlaceholderFull; }
+syncSearchPlaceholder();
+qMq.addEventListener('change',syncSearchPlaceholder);
 const searchForm=document.getElementById('searchForm');
 const ENGINES={
   bing:{label:'Bing',url:'https://www.bing.com/search?q='},
@@ -753,7 +759,11 @@ function renderWeather(w,loc){
   wpDay.textContent=w.min+' ~ '+w.max+'°';
   wpSunrise.textContent=w.sunrise;
   wpSunset.textContent=w.sunset;
-  weatherNow.textContent=w.desc+' '+w.temp+'°C';
+  /* 顶栏天气：描述与温度拆成两个 span，手机端只留温度，桌面端保留完整信息 */
+  weatherNow.textContent='';
+  const wnDesc=document.createElement('span'); wnDesc.className='wn-desc'; wnDesc.textContent=w.desc;
+  const wnTemp=document.createElement('span'); wnTemp.className='wn-temp'; wnTemp.textContent=w.temp+'°C';
+  weatherNow.append(wnDesc,wnTemp);
   const today=new Date();
   wpForecast.innerHTML=w.forecast.map((f,i)=>{
     const d=new Date(f.date+'T00:00:00');
@@ -1090,6 +1100,24 @@ sugTiles.addEventListener('wheel',e=>{
   else{ if(curPage>0){curPage--;renderTiles();} }
 },{passive:false});
 
+/* 快捷磁贴触摸翻页（手机端替代滚轮）：磁贴区左右滑动切页 */
+let tileTouchX=0, tileTouchY=0;
+sugTiles.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1) return;
+  tileTouchX=e.touches[0].clientX; tileTouchY=e.touches[0].clientY;
+},{passive:true});
+sugTiles.addEventListener('touchend',e=>{
+  if(!e.changedTouches.length) return;
+  const dx=e.changedTouches[0].clientX-tileTouchX;
+  const dy=e.changedTouches[0].clientY-tileTouchY;
+  if(Math.abs(dx)<36||Math.abs(dx)<Math.abs(dy)) return;
+  const vis=tiles.filter(t=>!isTileHidden(t));
+  const pages=Math.max(1,Math.ceil(vis.length/PER_PAGE));
+  if(pages<=1) return;
+  if(dx<0){ if(curPage<pages-1){curPage++;renderTiles();} }
+  else{ if(curPage>0){curPage--;renderTiles();} }
+},{passive:true});
+
 /* ── 页面滚轮翻页：主页 ↔ 工具栏页（第二页） ────────────── */
 const toolPage=document.getElementById('toolPage');
 /* 记住离开工具栏时的界面状态：下次打开直接显示该页面 */
@@ -1111,6 +1139,31 @@ window.addEventListener('wheel',e=>{
     setTimeout(()=>{pageLock=false;},650);
   }
 },{passive:false});
+
+/* ── 触摸滑动翻页（手机端替代滚轮）：上滑进工具栏，下滑回星谷 ── */
+let swipeX=0, swipeY=0;
+document.addEventListener('touchstart',e=>{
+  if(e.touches.length!==1) return;
+  swipeX=e.touches[0].clientX; swipeY=e.touches[0].clientY;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  if(!e.changedTouches.length) return;
+  const dx=e.changedTouches[0].clientX-swipeX;
+  const dy=e.changedTouches[0].clientY-swipeY;
+  if(Math.abs(dy)<60||Math.abs(dy)<Math.abs(dx)*1.2) return;
+  if(document.activeElement===q || engineMenu.classList.contains('open')) return;
+  if(isAnyCardOpen() || panel.classList.contains('on')) return;
+  if(weatherPop.classList.contains('on')||astroPop.classList.contains('on')) return;
+  if(e.target.closest&&e.target.closest('#sugTiles,.sug-history,.panel,.about-pop,.tile-mgr,.tile-add')) return;
+  if(pageLock) return;
+  if(pageIdx===0&&dy<0){
+    pageIdx=1; toolPage.classList.add('on'); localStorage.setItem('sv-toolpage','1'); pageLock=true;
+    setTimeout(()=>{pageLock=false;},650);
+  }else if(pageIdx===1&&dy>0){
+    pageIdx=0; toolPage.classList.remove('on'); localStorage.setItem('sv-toolpage','0'); pageLock=true;
+    setTimeout(()=>{pageLock=false;},650);
+  }
+},{passive:true});
 
 /* ── 工具页星点层：36 颗随机星，尺寸/亮度/闪烁周期各异 ── */
 const tpStars=document.getElementById('tpStars');
